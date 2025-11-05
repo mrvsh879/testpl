@@ -97,9 +97,9 @@
       title: "Тест з продажів (10 питань)",
       durationMin: 20,
       webhookUrl: "https://script.google.com/macros/s/AKfycbz0ZKCEcUj6tMBIvp33L0QFlZMZ8u4R4floJi9FiIwGYOABVLt7zuf_hu50UMYAgcOJ/exec",
-      // answerKey: заполни для локальной проверки, если нужно (0-базовые индексы).
-      // ПРИМЕР (раскомментируй и поставь свои значения): 
-      // answerKey: [0,1,3,0,0,1,2,2,1,1],
+      // Локальный ключ правильных ответов (0-базовые индексы).
+      // Порядок соответствует массиву questions (1→10).
+      answerKey: [0,1,1,0,0,1,1,0,0,1],
       questions: [
         { type:'single', text:'Хто є нинішнім генеральним директором Orlen?', options:[
           'Ireneusz Fąfara','Daniel Obajtek','Piotr Kownacki','Zbigniew Jagoda'
@@ -122,11 +122,13 @@
         { type:'single', text:'Що сталося з акціями Orlen після злиття з Lotos у 2020 році?', options:[
           'Акції впали на 5%','Акції піднялися на 15%','Акції не змінилися','Акції були виведені з ринку'
         ]},
-        { type:'single', text:'Яку посаду займає Mateusz Morawiecki у польському уряді?', options:[
-          'Міністр закордонних справ','Президент','Прем’єр-міністр','Міністр економіки'
+        // ====== НОВЕ ПИТАННЯ №8 ======
+        { type:'single', text:'У якій країні Orlen має найбільшу кількість автозаправних станцій за межами Польщі?', options:[
+          'Німеччина','Чехія','Литва','Словаччина'
         ]},
+        // ====== ВИПРАВЛЕНЕ ПИТАННЯ №9 ======
         { type:'single', text:'Який орган Польщі відповідає за нагляд за фінансовими ринками?', options:[
-          'Центральний банк Польщі','Національна комісія з цінних паперів','Міністерство фінансів','Національна інспекція праці'
+          'Komisja Nadzoru Finansowego (KNF)','Центральний банк Польщі','Міністерство фінансів','Національна інспекція праці'
         ]},
         { type:'single', text:'Хто є основним конкурентом Orlen в Польщі в нафтовій сфері?', options:[
           'Grupa Lotos','Shell','BP','Chevron'
@@ -146,11 +148,11 @@
     const emailInput = document.getElementById('emailInput');
     const LS = { email:'quiz_user_email', end:'quiz_end_ts', idx:'quiz_idx', data:'quiz_answers', start:'quiz_start_ts' };
 
-    let order = [...Array(QUIZ.questions.length).keys()]; // порядок показа (сейчас — без перемешивания)
+    let order = [...Array(QUIZ.questions.length).keys()];
     let idx = 0;
-    let answers = []; // [{ index:originalIndex, type, picked }]
+    let answers = [];
 
-    // ====== Вход ======
+    // ====== Вхід ======
     window.handleCredentialResponse = function(res){
       try { const payload = parseJwt(res.credential); const email = payload.email; if(!email) throw new Error(); lockAndStart(email); }
       catch(e){ alert('Помилка входу через Google. Можна вказати пошту вручну.'); }
@@ -283,12 +285,10 @@
     }
 
     function saveAndNext(originalIndex, q){
-      const isMulti = q.type==='multiple';
       let picked;
 
       if(q.type==='single'){
-        const sel = document.querySelector('.options input:checked');
-        picked = sel ? [ +sel.value ] : [];
+        const sel = document.querySelector('.options input:checked'); picked = sel ? [ +sel.value ] : [];
       } else if(q.type==='multiple'){
         picked = [...document.querySelectorAll('.options input:checked')].map(i=>+i.value);
       } else if(q.type==='order'){
@@ -312,7 +312,7 @@
       const payload = buildPayload();
       stage.innerHTML = `<h2>Надсилання результату…</h2><div class="muted">Будь ласка, не закривайте сторінку.</div>`;
 
-      // ==== ЛОКАЛЬНАЯ ПРОВЕРКА (если задан QUIZ.answerKey) ====
+      // Локальная проверка (если задан QUIZ.answerKey)
       let localTotal = null, localPercent = null, localBreakdown = null;
       if(Array.isArray(QUIZ.answerKey) && QUIZ.answerKey.length === QUIZ.questions.length){
         const res = localCheck(payload);
@@ -322,12 +322,11 @@
       try {
         const rsp = await fetch(QUIZ.webhookUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json;charset=utf-8' }, // JSON, не text/plain
+          headers: { 'Content-Type': 'application/json;charset=utf-8' },
           body: JSON.stringify(payload)
         });
         const data = await rsp.json();
 
-        // Подстраховка: если сервер вернул странный формат — используем локальный (если есть)
         const total = (data && typeof data.total==='number') ? data.total : (localTotal ?? 0);
         const percent = (data && typeof data.percent==='number') ? data.percent : (localPercent ?? 0);
         const breakdown = (data && Array.isArray(data.breakdown)) ? data.breakdown : (localBreakdown ?? payload.answers.map(a=>({id:a.idByOriginal,ok:true})));
@@ -356,7 +355,6 @@
           rows.appendChild(tr); 
         });
 
-        // Показать payload для отладки (можно скрыть)
         document.getElementById('dbg').textContent = JSON.stringify(payload, null, 2);
 
       } catch(err){
@@ -371,50 +369,30 @@
       const finishedAt = Date.now();
       const alpha = ['a','b','c','d','e','f'];
 
-      // Мапы соответствий
-      const orderMap = {}; // shownOrder -> originalIndex
-      const reverseOrderMap = {}; // originalIndex -> shownOrder
-
-      answers.forEach(rec => {
-        orderMap[rec.shownOrder] = rec.index;
-        reverseOrderMap[rec.index] = rec.shownOrder;
-      });
+      const orderMap = {};
+      const reverseOrderMap = {};
+      answers.forEach(rec => { orderMap[rec.shownOrder] = rec.index; reverseOrderMap[rec.index] = rec.shownOrder; });
 
       const normalized = answers.map((rec,shownOrder)=>{
         const q = QUIZ.questions[rec.index];
-
-        // Базовые ID (оба варианта)
-        const idByOriginal = `q${rec.index+1}`;      // как раньше (по исходному индексу)
-        const idByOrder = `q${shownOrder+1}`;        // последовательный (по порядку показа)
-
+        const idByOriginal = `q${rec.index+1}`;
+        const idByOrder = `q${shownOrder+1}`;
         if(rec.type==='single'){
           const pickedIndex = rec.picked && rec.picked.length ? rec.picked[0] : null;
           const letter = (pickedIndex==null) ? '' : alpha[pickedIndex] ?? '';
           const text = (pickedIndex==null) ? '' : (q.options[pickedIndex] ?? '');
-          return {
-            idByOriginal, idByOrder, type:'single',
-            valueIndex: pickedIndex,            // 0-базовый индекс
-            valueNumber1: pickedIndex==null?null:(pickedIndex+1), // 1-базовая нумерация
-            valueLetter: letter,                // 'a'|'b'|'c'|'d'
-            valueText: text
-          };
+          return { idByOriginal, idByOrder, type:'single',
+            valueIndex: pickedIndex, valueNumber1: pickedIndex==null?null:(pickedIndex+1),
+            valueLetter: letter, valueText: text };
         }
         if(rec.type==='multiple'){
           const arr = rec.picked||[];
-          return {
-            idByOriginal, idByOrder, type:'multiple',
-            valueIndexes: arr,                         // массив индексов (0-баз)
-            valueNumbers1: arr.map(i=>i+1),           // 1-баз
-            valueLetters: arr.map(i=>alpha[i]),       // буквы
-            valueTexts: arr.map(i=>q.options[i]||'')  // тексты
-          };
+          return { idByOriginal, idByOrder, type:'multiple',
+            valueIndexes: arr, valueNumbers1: arr.map(i=>i+1),
+            valueLetters: arr.map(i=>alpha[i]), valueTexts: arr.map(i=>q.options[i]||'') };
         }
-        if(rec.type==='order'){
-          return { idByOriginal, idByOrder, type:'order', value:rec.picked };
-        }
-        if(rec.type==='match'){
-          return { idByOriginal, idByOrder, type:'match', value:rec.picked };
-        }
+        if(rec.type==='order'){ return { idByOriginal, idByOrder, type:'order', value:rec.picked }; }
+        if(rec.type==='match'){ return { idByOriginal, idByOrder, type:'match', value:rec.picked }; }
         return { idByOriginal, idByOrder, type:rec.type, value:rec.picked };
       });
 
@@ -427,20 +405,19 @@
         totalQuestions: QUIZ.questions.length,
         questionIdsOriginal: QUIZ.questions.map((_,i)=>`q${i+1}`),
         questionIdsOrder: answers.map((_,i)=>`q${i+1}`),
-        orderMap,           // shownOrder -> originalIndex
-        reverseOrderMap,    // originalIndex -> shownOrder
+        orderMap, reverseOrderMap,
         answers: normalized,
         ua: navigator.userAgent
       };
     }
 
-    // Локальная проверка (только если заполнен QUIZ.answerKey)
+    // Локальная проверка (использует QUIZ.answerKey)
     function localCheck(payload){
       const key = QUIZ.answerKey;
       let ok = 0;
       const breakdown = payload.answers.map(a=>{
         if(a.type!=='single'){ return { id: a.idByOriginal, ok:true }; }
-        const original = parseInt(a.idByOriginal.slice(1),10)-1; // вернуть 0-базовый индекс вопроса
+        const original = parseInt(a.idByOriginal.slice(1),10)-1;
         const correctIndex = key[original];
         const isOk = (a.valueIndex === correctIndex);
         if(isOk) ok++;
