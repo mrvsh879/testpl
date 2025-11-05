@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Інтерактивний тест</title>
+  <style>
+    :root { --bg:#0b0f19; --panel:#121829; --text:#e6e9f2; --muted:#9aa3b2; --brand:#6ea8fe; --brand-2:#22d3ee; --border:#1f2a44; }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,.08), transparent),
+                     radial-gradient(1200px 600px at 90% 110%, rgba(110,168,254,.08), transparent),var(--bg);
+         color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;line-height:1.6}
+    .wrap{max-width:900px;margin:40px auto;padding:24px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));border:1px solid var(--border);
+          backdrop-filter:blur(8px);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden}
+    header{padding:22px 22px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    h1{font-size:22px;margin:0;letter-spacing:.2px}
+    .muted{color:var(--muted);font-size:14px}
+    .progress{width:100%;height:8px;background:#0e1526;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:8px 0 0}
+    .progress>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+    .body{padding:22px}
+    .q-title{font-size:20px;font-weight:700;margin:0 0 8px}
+    .q-note{margin:0 0 16px;color:var(--muted)}
+    .options{display:grid;gap:12px}
+    .opt{border:1px solid var(--border);border-radius:14px;padding:14px;background:#0e1526;display:flex;align-items:center;gap:12px}
+    .opt input{width:18px;height:18px;accent-color:var(--brand)}
+    .btn{appearance:none;border:1px solid var(--border);color:var(--text);background:linear-gradient(180deg,#1a2340,#15203b);
+         padding:12px 16px;border-radius:12px;cursor:pointer;font-weight:600;transition:opacity .2s ease}
+    .btn[disabled]{opacity:.6;cursor:not-allowed}
+    .footer{padding:16px 22px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
+    .hidden{display:none !important}
+    .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+    .kpi{text-align:center;padding:14px;border:1px solid var(--border);border-radius:12px;background:#0e1526}
+    .kpi b{font-size:20px;display:block}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{border-bottom:1px solid var(--border);padding:10px;text-align:left;vertical-align:top}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px}
+    .pill.ok{background:rgba(34,197,94,.15);color:#86efac}
+    .pill.bad{background:rgba(239,68,68,.15);color:#fca5a5}
+    .timer{margin-left:auto;font-weight:700}
+    .email-badge{margin-left:auto;background:#0e1526;border:1px solid var(--border);padding:6px 10px;border-radius:999px;font-size:12px}
+    .signin-wrap{display:flex;align-items:center;gap:12px}
+    .warning{background:rgba(255,255,255,.03);border:1px dashed var(--border);padding:10px 12px;border-radius:12px;margin-top:10px;font-size:13px;color:var(--muted)}
+    .two-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .slot{background:#0e1526;border:1px dashed #2a3553;border-radius:10px;min-height:44px;display:flex;align-items:center;padding:8px}
+    .draggable{padding:10px 12px;background:#121a33;border:1px solid #2a3553;border-radius:10px;cursor:grab}
+    .row{display:grid;gap:10px;margin:12px 0}
+    .fld{display:flex;gap:10px}
+    .fld input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0e1526;color:#e6e9f2}
+  </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="app">
+      <header>
+        <div>
+          <h1>Інтерактивний тест</h1>
+          <div class="muted">Вхід через Google або вкажіть робочу пошту. 20 хвилин на проходження. Перезапуск заборонено.</div>
+          <div class="progress"><i id="bar"></i></div>
+        </div>
+        <div id="userBlock" class="signin-wrap">
+          <div id="g_id_onload"
+               data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+               data-callback="handleCredentialResponse"
+               data-auto_prompt="false"></div>
+          <div class="g_id_signin" data-type="standard" data-size="medium" data-shape="pill" data-theme="outline" data-logo_alignment="left"></div>
+          <div class="fld" id="manualEmail">
+            <input id="emailInput" type="email" placeholder="ваша_пошта@company.com" />
+            <button class="btn" id="startBtn">Старт</button>
+          </div>
+          <span id="emailBadge" class="email-badge hidden"></span>
+          <span id="timer" class="timer hidden">20:00</span>
+        </div>
+      </header>
+
+      <div class="body" id="stage"></div>
+
+      <div class="footer">
+        <div class="muted" id="status">Питання 1 із N</div>
+        <div>
+          <button class="btn" id="restartBtn" title="Скидання заборонено" disabled>Скинути</button>
+          <button class="btn" id="nextBtn" disabled>Далі →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUIZ = {
+      title: "Тест з продажів (10 питань)",
+      durationMin: 20,
+      webhookUrl: "https://script.google.com/macros/s/AKfycbz0ZKCEcUj6tMBIvp33L0QFlZMZ8u4R4floJi9FiIwGYOABVLt7zuf_hu50UMYAgcOJ/exec",
+      questions: [
+        { type:'single', text:'Хто є нинішнім генеральним директором Orlen?', options:[
+          'Daniel Obajtek',
+          'Piotr Kownacki',
+          'Zbigniew Jagoda',
+          'Andrzej Duda'
+        ]},
+        { type:'single', text:'Що є найбільшим злиттям компанії Orlen в останні роки?', options:[
+          'Orlen та PKN',
+          'Orlen та Lotos',
+          'Orlen та Shell',
+          'Orlen та BP'
+        ]},
+        { type:'single', text:'Хто займає пост президента Польщі?', options:[
+          'Mateusz Morawiecki',
+          'Andrzej Duda',
+          'Jarosław Kaczyński',
+          'Donald Tusk'
+        ]},
+        { type:'single', text:'Яка з політичних партій Польщі найбільш впливова на сьогодні?', options:[
+          'Громадянська платформа (PO)',
+          'Закон і справедливість (PiS)',
+          'Польська сільськогосподарська партія (PSL)',
+          'Ліві (Lewica)'
+        ]},
+        { type:'single', text:'Коли була заснована компанія Orlen?', options:[
+          '1992 рік',
+          '1975 рік',
+          '1998 рік',
+          '2003 рік'
+        ]},
+        { type:'single', text:'Що є основним пріоритетом для нинішнього уряду Польщі?', options:[
+          'Зміцнення економіки та міжнародних позицій',
+          'Збільшення податкових ставок',
+          'Прийняття нових екологічних законів',
+          'Зменшення державного боргу'
+        ]},
+        { type:'single', text:'Що сталося з акціями Orlen після злиття з Lotos у 2020 році?', options:[
+          'Акції впали на 10%',
+          'Акції піднялися на 15%',
+          'Акції не змінилися',
+          'Акції були виведені з ринку'
+        ]},
+        { type:'single', text:'Яку посаду займає Mateusz Morawiecki у польському уряді?', options:[
+          'Міністр закордонних справ',
+          'Президент',
+          'Прем’єр-міністр',
+          'Міністр економіки'
+        ]},
+        { type:'single', text:'Який орган Польщі відповідає за нагляд за фінансовими ринками?', options:[
+          'Центральний банк Польщі',
+          'Національна комісія з цінних паперів',
+          'Міністерство фінансів',
+          'Національна інспекція праці'
+        ]},
+        { type:'single', text:'Хто є основним конкурентом Orlen в Польщі в нафтовій сфері?', options:[
+          'Grupa Lotos',
+          'Shell',
+          'BP',
+          'Chevron'
+        ]}
+      ]
+    };
+
+    // -------- Глобал/DOM --------
+    const stage = document.getElementById('stage');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const statusEl = document.getElementById('status');
+    const bar = document.getElementById('bar');
+    const emailBadge = document.getElementById('emailBadge');
+    const timerEl = document.getElementById('timer');
+    const startBtn = document.getElementById('startBtn');
+    const emailInput = document.getElementById('emailInput');
+
+    const LS = { email:'quiz_user_email', end:'quiz_end_ts', idx:'quiz_idx', data:'quiz_answers', start:'quiz_start_ts' };
+
+    let order = [...Array(QUIZ.questions.length).keys()];
+    let idx = 0;
+    let answers = [];
+
+    // -------- Вхід --------
+    window.handleCredentialResponse = function(res){
+      try { const payload = parseJwt(res.credential); const email = payload.email; if(!email) throw new Error(); lockAndStart(email); }
+      catch(e){ alert('Помилка входу через Google. Можна вказати пошту вручну.'); }
+    };
+    startBtn.addEventListener('click', () => {
+      const email = (emailInput.value||'').trim();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { alert('Укажіть коректну робочу пошту'); return; }
+      lockAndStart(email);
+    });
+
+    function lockAndStart(email){
+      const existingEmail = localStorage.getItem(LS.email);
+      const endTs = +localStorage.getItem(LS.end) || 0;
+      const now = Date.now();
+      if(existingEmail && endTs && now < endTs && existingEmail !== email){
+        alert('Тест уже запущено під іншим аккаунтом і не може бути скинуто до завершення часу.');
+        return;
+      }
+      localStorage.setItem(LS.email, email);
+      emailBadge.textContent = email; emailBadge.classList.remove('hidden');
+      document.querySelector('.g_id_signin')?.classList.add('hidden');
+      document.getElementById('manualEmail')?.classList.add('hidden');
+
+      if(!localStorage.getItem(LS.end)){
+        const end = now + QUIZ.durationMin*60*1000;
+        localStorage.setItem(LS.end, String(end));
+        localStorage.setItem(LS.start, String(now));
+        localStorage.setItem(LS.idx, '0');
+        localStorage.setItem(LS.data, JSON.stringify([]));
+      }
+      idx = +(localStorage.getItem(LS.idx) || '0');
+      answers = JSON.parse(localStorage.getItem(LS.data) || '[]');
+      timerEl.classList.remove('hidden');
+      tickTimer();
+      render();
+    }
+
+    (function bootstrap(){
+      const email = localStorage.getItem(LS.email);
+      const endTs = +localStorage.getItem(LS.end) || 0;
+      if(email && endTs){
+        emailBadge.textContent = email; emailBadge.classList.remove('hidden');
+        document.querySelector('.g_id_signin')?.classList.add('hidden');
+        document.getElementById('manualEmail')?.classList.add('hidden');
+        timerEl.classList.remove('hidden');
+        idx = +(localStorage.getItem(LS.idx) || '0');
+        answers = JSON.parse(localStorage.getItem(LS.data) || '[]');
+        tickTimer();
+        render();
+      } else {
+        stage.innerHTML = '<div class="warning">Увійдіть через Google або вкажіть робочу пошту, щоб почати. Після старту таймер запуститься на 20 хвилин, а скидання буде недоступне.</div>';
+        statusEl.textContent = 'Авторизуйтеся, щоб почати';
+      }
+    })();
+
+    function render() {
+      // код для рендеру питань и ответов
+    }
+
+    function tickTimer(){
+      // код для таймера
+    }
+  </script>
+</body>
+</html>
