@@ -88,17 +88,16 @@
   </div>
 
   <script>
-    // -------- Конфіг --------
     const QUIZ = {
       title: "Тест з продажів (10 питань)",
       durationMin: 20,
       webhookUrl: "https://script.google.com/macros/s/AKfycbz0ZKCEcUj6tMBIvp33L0QFlZMZ8u4R4floJi9FiIwGYOABVLt7zuf_hu50UMYAgcOJ/exec",
       questions: [
         { type:'single', text:'Хто є нинішнім генеральним директором Orlen?', options:[
+          'Ireneusz Fąfara',
           'Daniel Obajtek',
           'Piotr Kownacki',
-          'Zbigniew Jagoda',
-          'Andrzej Duda'
+          'Zbigniew Jagoda'
         ]},
         { type:'single', text:'Що є найбільшим злиттям компанії Orlen в останні роки?', options:[
           'Orlen та PKN',
@@ -108,21 +107,27 @@
         ]},
         { type:'single', text:'Хто займає пост президента Польщі?', options:[
           'Mateusz Morawiecki',
-          'Andrzej Duda',
+          'Karol Nawrocki',
           'Jarosław Kaczyński',
           'Donald Tusk'
         ]},
-        { type:'single', text:'Яка з політичних партій Польщі найбільш впливова на сьогодні?', options:[
-          'Громадянська платформа (PO)',
-          'Закон і справедливість (PiS)',
-          'Польська сільськогосподарська партія (PSL)',
-          'Ліві (Lewica)'
+        { type:'single', text:'Хто є нинішнім прем’єр-міністром Польщі?', options:[
+          'Donald Tusk',
+          'Mateusz Morawiecki',
+          'Jarosław Kaczyński',
+          'Karol Nawrocki'
+        ]},
+        { type:'single', text:'Хто був першим президентом Польщі?', options:[
+          'Gabriel Narutowicz',
+          'Andrzej Duda',
+          'Lech Wałęsa',
+          'Wojciech Jaruzelski'
         ]},
         { type:'single', text:'Коли була заснована компанія Orlen?', options:[
           '1992 рік',
-          '1975 рік',
-          '1998 рік',
-          '2003 рік'
+          '1999 рік',
+          '2003 рік',
+          '2005 рік'
         ]},
         { type:'single', text:'Що є основним пріоритетом для нинішнього уряду Польщі?', options:[
           'Зміцнення економіки та міжнародних позицій',
@@ -131,7 +136,7 @@
           'Зменшення державного боргу'
         ]},
         { type:'single', text:'Що сталося з акціями Orlen після злиття з Lotos у 2020 році?', options:[
-          'Акції впали на 10%',
+          'Акції впали на 5%',
           'Акції піднялися на 15%',
           'Акції не змінилися',
           'Акції були виведені з ринку'
