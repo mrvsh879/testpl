@@ -88,6 +88,7 @@
   </div>
 
   <script>
+    // -------- Конфіг --------
     const QUIZ = {
       title: "Тест з продажів (10 питань)",
       durationMin: 20,
@@ -189,7 +190,7 @@
       const endTs = +localStorage.getItem(LS.end) || 0;
       const now = Date.now();
       if(existingEmail && endTs && now < endTs && existingEmail !== email){
-        alert('Тест уже запущено під іншим аккаунтом і не може бути скинуто до завершення часу.');
+        alert('Тест вже запущено під іншим аккаунтом і не може бути скинуто до завершення часу.');
         return;
       }
       localStorage.setItem(LS.email, email);
@@ -229,12 +230,165 @@
       }
     })();
 
-    function render() {
-      // код для рендеру питань и ответов
+    function updateProgress(){
+      const total = order.length;
+      statusEl.textContent = `Питання ${Math.min(idx+1,total)} із ${total}`;
+      bar.style.width = `${(idx/total)*100}%`;
+    }
+
+    function render(){
+      updateProgress();
+      nextBtn.disabled = true;
+      stage.innerHTML = '';
+      if(idx >= order.length){ return renderResult(); }
+
+      const q = QUIZ.questions[order[idx]];
+      const block = document.createElement('div');
+      const h = document.createElement('h2'); h.className='q-title'; h.textContent = q.text; block.appendChild(h);
+      const note = document.createElement('div'); note.className='q-note muted';
+      note.textContent =
+        q.type==='match' ? 'Перетягніть картки праворуч у відповідні слоти ліворуч' :
+        q.type==='order' ? 'Перетягніть пункти, щоб виставити порядок' :
+        q.type==='multiple' ? 'Можна обрати кілька варіантів' :
+        'Оберіть один варіант';
+      block.appendChild(note);
+
+      const options = document.createElement('div'); options.className='options';
+
+      if(q.type==='single' || q.type==='multiple'){
+        const isMulti = q.type==='multiple';
+        q.options.forEach((opt,i)=>{
+          const label=document.createElement('label'); label.className='opt';
+          const input=document.createElement('input'); input.type=isMulti?'checkbox':'radio'; input.name='q'; input.value=i;
+          const span=document.createElement('span'); span.textContent=opt;
+          label.appendChild(input); label.appendChild(span); options.appendChild(label);
+        });
+      }
+      if(q.type==='order'){
+        const list = document.createElement('div'); list.id='orderList'; list.className='options';
+        q.items.forEach(txt=>{ const d=document.createElement('div'); d.className='draggable'; d.textContent=txt; list.appendChild(d); });
+        options.appendChild(list); new Sortable(list,{animation:150});
+      }
+      if(q.type==='match'){
+        const wrap = document.createElement('div'); wrap.className='two-cols';
+        const leftCol = document.createElement('div'); const rightCol = document.createElement('div');
+        q.left.forEach(l=>{ const slot=document.createElement('div'); slot.className='slot'; slot.setAttribute('data-left',l); slot.textContent=l+' — '; leftCol.appendChild(slot); });
+        const pool=document.createElement('div'); pool.id='matchPool'; pool.className='options';
+        q.right.forEach(r=>{ const it=document.createElement('div'); it.className='draggable'; it.textContent=r; it.setAttribute('data-right',r); pool.appendChild(it); });
+        rightCol.appendChild(pool); wrap.appendChild(leftCol); wrap.appendChild(rightCol); options.appendChild(wrap);
+        new Sortable(pool,{group:'m',animation:150});
+        leftCol.querySelectorAll('.slot').forEach(s=>{ new Sortable(s,{group:'m',animation:150,put:true,sort:true}); });
+      }
+
+      block.appendChild(options); stage.appendChild(block);
+
+      if(q.type==='single'){
+        options.addEventListener('change', ()=>{ nextBtn.disabled = !options.querySelector('input:checked'); });
+      } else if(q.type==='multiple'){
+        options.addEventListener('change', ()=>{ nextBtn.disabled = options.querySelectorAll('input:checked').length === 0; });
+      } else {
+        nextBtn.disabled = false; // order / match
+      }
+
+      nextBtn.onclick = () => saveAndNext();
+      restartBtn.onclick = () => {};
+
+      function saveAndNext(){
+        let picked;
+        if(q.type==='single'){
+          const sel = options.querySelector('input:checked'); picked = sel ? [ +sel.value ] : [];
+        } else if(q.type==='multiple'){
+          picked = [...options.querySelectorAll('input:checked')].map(i=>+i.value);
+        } else if(q.type==='order'){
+          picked = Array.from(options.querySelectorAll('#orderList .draggable')).map(el=>el.textContent);
+        } else if(q.type==='match'){
+          picked = {}; options.querySelectorAll('.slot').forEach(slot=>{
+            const l=slot.getAttribute('data-left'); const it=slot.querySelector('.draggable');
+            picked[l] = it ? it.getAttribute('data-right') : '';
+          });
+        }
+        const record = { index: order[idx], type: q.type, picked };
+        answers[idx] = record;
+        localStorage.setItem(LS.data, JSON.stringify(answers));
+        idx++; localStorage.setItem(LS.idx, String(idx));
+        render();
+      }
+    }
+
+    async function renderResult(){
+      bar.style.width = '100%';
+      const payload = buildPayload();
+      stage.innerHTML = `<h2>Надсилання результату…</h2><div class="muted">Будь ласка, не закривайте сторінку.</div>`;
+      try {
+        const rsp = await fetch(QUIZ.webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await rsp.json();
+        if(!data.ok) throw new Error(data.error||'Помилка сервера');
+        const { total, percent, breakdown } = data;
+        stage.innerHTML = `
+          <h2>Результат надіслано</h2>
+          <div class="muted">Дякуємо! Підсумки збережено. Ми відправили ваші відповіді організатору на email.</div>
+          <div class="kpis">
+            <div class="kpi"><b>${total}/10</b><div class="muted">Балів</div></div>
+            <div class="kpi"><b>${percent}%</b><div class="muted">Відсоток</div></div>
+            <div class="kpi"><b>${timeTaken()}</b><div class="muted">Час</div></div>
+          </div>
+          <table class="table"><thead><tr><th>#</th><th>Тип</th><th>Статус</th></tr></thead><tbody id="rows"></tbody></table>
+          <div class="warning">Тест заблоковано — перезапуск неможливий до завершення таймера.</div>`;
+        const rows = document.getElementById('rows');
+        breakdown.forEach((b,i)=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${i+1}</td><td>${b.id}</td><td>${b.ok?'<span class="pill ok">вірно</span>':'<span class="pill bad">помилка</span>'}</td>`; rows.appendChild(tr); });
+      } catch(err){
+        stage.innerHTML = `<h2>Не вдалося надіслати</h2><div class="muted">${err.message}</div><div class="warning">Зв’яжіться з керівником і повідомте про проблему.</div>`;
+      }
+    }
+
+    function buildPayload(){
+      const email = localStorage.getItem(LS.email);
+      const startedAt = +localStorage.getItem(LS.start) || Date.now();
+      const finishedAt = Date.now();
+      const alpha = ['a','b','c','d','e','f'];
+
+      const normalized = answers.map(rec=>{
+        const q = QUIZ.questions[rec.index];
+        if(rec.type==='single'){
+          const letter = rec.picked && rec.picked.length ? alpha[rec.picked[0]] : '';
+          return { id:`q${rec.index+1}`, type:'single', value:letter };
+        }
+        if(rec.type==='multiple'){
+          const letters = (rec.picked||[]).map(i=>alpha[i]);
+          return { id:`q${rec.index+1}`, type:'multiple', value:letters };
+        }
+        if(rec.type==='order'){
+          return { id:`q${rec.index+1}`, type:'order', value:rec.picked };
+        }
+        if(rec.type==='match'){
+          return { id:`q${rec.index+1}`, type:'match', value:rec.picked };
+        }
+        return { id:`q${rec.index+1}`, type:rec.type, value:rec.picked };
+      });
+
+      return { title:QUIZ.title, email, startedAt, finishedAt, durationMin:QUIZ.durationMin, answers:normalized, ua:navigator.userAgent };
     }
 
     function tickTimer(){
-      // код для таймера
+      const end = +localStorage.getItem(LS.end) || 0;
+      if(!end) return;
+      const left = Math.max(0, end - Date.now());
+      const mm = String(Math.floor(left/60000)).padStart(2,'0');
+      const ss = String(Math.floor((left%60000)/1000)).padStart(2,'0');
+      timerEl.textContent = `${mm}:${ss}`;
+      if(left<=0){ idx = order.length; localStorage.setItem(LS.idx, String(idx)); render(); return; }
+      setTimeout(tickTimer, 250);
+    }
+    function timeTaken(){
+      const start = +localStorage.getItem(LS.start) || Date.now();
+      const s = Math.max(0, Math.floor((Date.now()-start)/1000));
+      const mm = String(Math.floor(s/60)).padStart(2,'0');
+      const ss = String(s%60).padStart(2,'0');
+      return `${mm}:${ss}`;
     }
   </script>
 </body>
