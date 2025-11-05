@@ -8,9 +8,9 @@
     :root { --bg:#0b0f19; --panel:#121829; --text:#e6e9f2; --muted:#9aa3b2; --brand:#6ea8fe; --brand-2:#22d3ee; --border:#1f2a44; }
     *{box-sizing:border-box}
     body{margin:0;background:
-        radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,.08), transparent),
-        radial-gradient(1200px 600px at 90% 110%, rgba(110,168,254,.08), transparent),
-        var(--bg);
+      radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,.08), transparent),
+      radial-gradient(1200px 600px at 90% 110%, rgba(110,168,254,.08), transparent),
+      var(--bg);
       color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;line-height:1.6}
     .wrap{max-width:900px;margin:40px auto;padding:24px}
     .card{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));border:1px solid var(--border);
@@ -39,16 +39,13 @@
     .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px}
     .pill.ok{background:rgba(34,197,94,.15);color:#86efac}
     .pill.bad{background:rgba(239,68,68,.15);color:#fca5a5}
+    .status{margin-left:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:#0e1526;font-size:12px}
+    .status.ok{color:#86efac;border-color:rgba(34,197,94,.35)}
+    .status.err{color:#fca5a5;border-color:rgba(239,68,68,.35)}
     .timer{margin-left:auto;font-weight:700}
     .email-badge{margin-left:auto;background:#0e1526;border:1px solid var(--border);padding:6px 10px;border-radius:999px;font-size:12px}
     .signin-wrap{display:flex;align-items:center;gap:12px}
     .warning{background:rgba(255,255,255,.03);border:1px dashed var(--border);padding:10px 12px;border-radius:12px;margin-top:10px;font-size:13px;color:var(--muted)}
-    .two-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    .slot{background:#0e1526;border:1px dashed #2a3553;border-radius:10px;min-height:44px;display:flex;align-items:center;padding:8px}
-    .draggable{padding:10px 12px;background:#121a33;border:1px solid #2a3553;border-radius:10px;cursor:grab}
-    .row{display:grid;gap:10px;margin:12px 0}
-    .fld{display:flex;gap:10px}
-    .fld input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0e1526;color:#e6e9f2}
     .debug{margin-top:16px;font-size:12px;color:#9aa3b2}
     .debug pre{white-space:pre-wrap;word-break:break-word;background:#0e1526;border:1px solid var(--border);padding:10px;border-radius:10px}
   </style>
@@ -97,8 +94,8 @@
       title: "Тест з продажів (10 питань)",
       durationMin: 20,
       webhookUrl: "https://script.google.com/macros/s/AKfycbz0ZKCEcUj6tMBIvp33L0QFlZMZ8u4R4floJi9FiIwGYOABVLt7zuf_hu50UMYAgcOJ/exec",
-      // Локальный ключ правильных ответов (0-базовые индексы).
-      // Порядок соответствует массиву questions (1→10).
+      // Локальный ключ правильных ответов (0-базовые индексы) под текущие 10 вопросов:
+      // [1:Fąfara, 2:Orlen+Lotos, 3:Nawrocki, 4:Tusk, 5:Narutowicz, 6:1999, 7:+15%, 8:Німеччина, 9:KNF, 10:Shell]
       answerKey: [0,1,1,0,0,1,1,0,0,1],
       questions: [
         { type:'single', text:'Хто є нинішнім генеральним директором Orlen?', options:[
@@ -122,11 +119,9 @@
         { type:'single', text:'Що сталося з акціями Orlen після злиття з Lotos у 2020 році?', options:[
           'Акції впали на 5%','Акції піднялися на 15%','Акції не змінилися','Акції були виведені з ринку'
         ]},
-        // ====== НОВЕ ПИТАННЯ №8 ======
         { type:'single', text:'У якій країні Orlen має найбільшу кількість автозаправних станцій за межами Польщі?', options:[
           'Німеччина','Чехія','Литва','Словаччина'
         ]},
-        // ====== ВИПРАВЛЕНЕ ПИТАННЯ №9 ======
         { type:'single', text:'Який орган Польщі відповідає за нагляд за фінансовими ринками?', options:[
           'Komisja Nadzoru Finansowego (KNF)','Центральний банк Польщі','Міністерство фінансів','Національна інспекція праці'
         ]},
@@ -157,13 +152,10 @@
       try { const payload = parseJwt(res.credential); const email = payload.email; if(!email) throw new Error(); lockAndStart(email); }
       catch(e){ alert('Помилка входу через Google. Можна вказати пошту вручну.'); }
     };
-
     function parseJwt (token) {
       const base64Url = token.split('.')[1];
       const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-      }).join(''));
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
       return JSON.parse(jsonPayload);
     }
 
@@ -260,14 +252,7 @@
         options.appendChild(list); new Sortable(list,{animation:150});
       }
       if(q.type==='match'){
-        const wrap = document.createElement('div'); wrap.className='two-cols';
-        const leftCol = document.createElement('div'); const rightCol = document.createElement('div');
-        q.left.forEach(l=>{ const slot=document.createElement('div'); slot.className='slot'; slot.setAttribute('data-left',l); slot.textContent=l+' — '; leftCol.appendChild(slot); });
-        const pool=document.createElement('div'); pool.id='matchPool'; pool.className='options';
-        q.right.forEach(r=>{ const it=document.createElement('div'); it.className='draggable'; it.textContent=r; it.setAttribute('data-right',r); pool.appendChild(it); });
-        rightCol.appendChild(pool); wrap.appendChild(leftCol); wrap.appendChild(rightCol); options.appendChild(wrap);
-        new Sortable(pool,{group:'m',animation:150});
-        leftCol.querySelectorAll('.slot').forEach(s=>{ new Sortable(s,{group:'m',animation:150,put:true,sort:true}); });
+        // (в этом тесте нет match; заготовка оставлена)
       }
 
       block.appendChild(options); stage.appendChild(block);
@@ -277,24 +262,23 @@
       } else if(q.type==='multiple'){
         options.addEventListener('change', ()=>{ nextBtn.disabled = options.querySelectorAll('input:checked').length === 0; });
       } else {
-        nextBtn.disabled = false; // order / match
+        nextBtn.disabled = false;
       }
 
-      nextBtn.onclick = () => saveAndNext(qOriginalIndex, q);
+      nextBtn.onclick = () => saveAndNext(qOriginalIndex, q, options);
       restartBtn.onclick = () => {};
     }
 
-    function saveAndNext(originalIndex, q){
+    function saveAndNext(originalIndex, q, options){
       let picked;
-
       if(q.type==='single'){
-        const sel = document.querySelector('.options input:checked'); picked = sel ? [ +sel.value ] : [];
+        const sel = options.querySelector('input:checked'); picked = sel ? [ +sel.value ] : [];
       } else if(q.type==='multiple'){
-        picked = [...document.querySelectorAll('.options input:checked')].map(i=>+i.value);
+        picked = [...options.querySelectorAll('input:checked')].map(i=>+i.value);
       } else if(q.type==='order'){
-        picked = Array.from(document.querySelectorAll('#orderList .draggable')).map(el=>el.textContent);
+        picked = Array.from(options.querySelectorAll('#orderList .draggable')).map(el=>el.textContent);
       } else if(q.type==='match'){
-        picked = {}; document.querySelectorAll('.slot').forEach(slot=>{
+        picked = {}; options.querySelectorAll('.slot').forEach(slot=>{
           const l=slot.getAttribute('data-left'); const it=slot.querySelector('.draggable');
           picked[l] = it ? it.getAttribute('data-right') : '';
         });
@@ -310,57 +294,71 @@
     async function renderResult(){
       bar.style.width = '100%';
       const payload = buildPayload();
-      stage.innerHTML = `<h2>Надсилання результату…</h2><div class="muted">Будь ласка, не закривайте сторінку.</div>`;
 
-      // Локальная проверка (если задан QUIZ.answerKey)
-      let localTotal = null, localPercent = null, localBreakdown = null;
-      if(Array.isArray(QUIZ.answerKey) && QUIZ.answerKey.length === QUIZ.questions.length){
-        const res = localCheck(payload);
-        localTotal = res.total; localPercent = res.percent; localBreakdown = res.breakdown;
-      }
+      // 1) Считаем локально (всегда покажем результат)
+      const local = localCheck(payload);
 
-      try {
-        const rsp = await fetch(QUIZ.webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const data = await rsp.json();
+      stage.innerHTML = `
+        <h2>Підсумок</h2>
+        <div class="kpis">
+          <div class="kpi"><b id="score">${local.total}/${QUIZ.questions.length}</b><div class="muted">Балів</div></div>
+          <div class="kpi"><b id="pct">${local.percent}%</b><div class="muted">Відсоток</div></div>
+          <div class="kpi"><b>${timeTaken()}</b><div class="muted">Час</div></div>
+        </div>
+        <div class="muted" id="sendStatus"><span class="status">Надсилання…</span></div>
+        <table class="table"><thead><tr><th>#</th><th>Питання</th><th>Статус</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="debug">
+          <button class="btn" id="retryBtn">Повторити відправку</button>
+          <span class="muted">Debug payload</span>
+          <pre id="dbg"></pre>
+        </div>
+        <div class="warning">Тест заблоковано — перезапуск неможливий до завершення таймера.</div>`;
 
-        const total = (data && typeof data.total==='number') ? data.total : (localTotal ?? 0);
-        const percent = (data && typeof data.percent==='number') ? data.percent : (localPercent ?? 0);
-        const breakdown = (data && Array.isArray(data.breakdown)) ? data.breakdown : (localBreakdown ?? payload.answers.map(a=>({id:a.idByOriginal,ok:true})));
+      const rows = document.getElementById('rows');
+      local.breakdown.forEach((b,i)=>{ 
+        const tr=document.createElement('tr'); 
+        tr.innerHTML=`<td>${i+1}</td><td>${b.id}</td><td>${b.ok?'<span class="pill ok">вірно</span>':'<span class="pill bad">помилка</span>'}</td>`;
+        rows.appendChild(tr); 
+      });
+      document.getElementById('dbg').textContent = JSON.stringify(payload, null, 2);
 
-        stage.innerHTML = `
-          <h2>Результат надіслано</h2>
-          <div class="muted">Дякуємо! Підсумки збережено. Ми відправили ваші відповіді організатору на email.</div>
-          <div class="kpis">
-            <div class="kpi"><b>${total}/${QUIZ.questions.length}</b><div class="muted">Балів</div></div>
-            <div class="kpi"><b>${percent}%</b><div class="muted">Відсоток</div></div>
-            <div class="kpi"><b>${timeTaken()}</b><div class="muted">Час</div></div>
-          </div>
-          <table class="table"><thead><tr><th>#</th><th>Питання</th><th>Статус</th></tr></thead>
-            <tbody id="rows"></tbody>
-          </table>
-          <div class="debug">
-            <div class="muted">Debug: що відправили на сервер</div>
-            <pre id="dbg"></pre>
-          </div>
-          <div class="warning">Тест заблоковано — перезапуск неможливий до завершення таймера.</div>`;
+      // 2) Пытаемся отправить на сервер (в фоне)
+      const sendStatus = document.querySelector('#sendStatus .status');
+      const trySend = async () => {
+        sendStatus.className = 'status'; sendStatus.textContent = 'Надсилання…';
+        try {
+          const data = await sendToWebhook(payload);
+          sendStatus.classList.add('ok');
+          sendStatus.textContent = 'Надіслано організатору';
+          // Если сервер вернул свой подсчёт — обновим KPI (необязательно)
+          if(typeof data?.total === 'number' && typeof data?.percent === 'number'){
+            document.getElementById('score').textContent = `${data.total}/${QUIZ.questions.length}`;
+            document.getElementById('pct').textContent = `${data.percent}%`;
+          }
+        } catch (e) {
+          sendStatus.classList.add('err');
+          sendStatus.textContent = 'Не надіслано (офлайн/помилка).';
+        }
+      };
+      document.getElementById('retryBtn').onclick = trySend;
+      trySend(); // сразу пробуем
+    }
 
-        const rows = document.getElementById('rows');
-        (breakdown||[]).forEach((b,i)=>{ 
-          const tr=document.createElement('tr'); 
-          tr.innerHTML=`<td>${i+1}</td><td>${b.id || payload.answers[i]?.idByOriginal || '-'}</td><td>${b.ok?'<span class="pill ok">вірно</span>':'<span class="pill bad">помилка</span>'}</td>`;
-          rows.appendChild(tr); 
-        });
-
-        document.getElementById('dbg').textContent = JSON.stringify(payload, null, 2);
-
-      } catch(err){
-        stage.innerHTML = `<h2>Не вдалося надіслати</h2><div class="muted">${err.message}</div><div class="warning">Зв’яжіться з керівником і повідомте про проблему.</div>
-        <div class="debug"><div class="muted">Debug payload</div><pre>${JSON.stringify(payload,null,2)}</pre></div>`;
-      }
+    async function sendToWebhook(payload){
+      // Таймаут на случай «висящих» запросов
+      const controller = new AbortController();
+      const t = setTimeout(()=>controller.abort(), 8000);
+      const rsp = await fetch(QUIZ.webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json;charset=utf-8' },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      clearTimeout(t);
+      if(!rsp.ok) throw new Error('HTTP '+rsp.status);
+      return await rsp.json();
     }
 
     function buildPayload(){
@@ -411,7 +409,7 @@
       };
     }
 
-    // Локальная проверка (использует QUIZ.answerKey)
+    // Локальная проверка (по QUIZ.answerKey)
     function localCheck(payload){
       const key = QUIZ.answerKey;
       let ok = 0;
