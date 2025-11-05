@@ -7,14 +7,25 @@
   <style>
     :root { --bg:#0b0f19; --panel:#121829; --text:#e6e9f2; --muted:#9aa3b2; --brand:#6ea8fe; --brand-2:#22d3ee; --border:#1f2a44; }
     *{box-sizing:border-box}
-    body{margin:0;background:
-      radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,.08), transparent),
-      radial-gradient(1200px 600px at 90% 110%, rgba(110,168,254,.08), transparent),
-      var(--bg);
-      color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;line-height:1.6}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,.08), transparent),
+        radial-gradient(1200px 600px at 90% 110%, rgba(110,168,254,.08), transparent),
+        var(--bg);
+      color:var(--text);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;
+      line-height:1.6
+    }
     .wrap{max-width:900px;margin:40px auto;padding:24px}
-    .card{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));border:1px solid var(--border);
-      backdrop-filter:blur(8px);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden}
+    .card{
+      background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));
+      border:1px solid var(--border);
+      backdrop-filter:blur(8px);
+      border-radius:18px;
+      box-shadow:0 12px 40px rgba(0,0,0,.35);
+      overflow:hidden
+    }
     header{padding:22px 22px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
     h1{font-size:22px;margin:0;letter-spacing:.2px}
     .muted{color:var(--muted);font-size:14px}
@@ -26,8 +37,11 @@
     .options{display:grid;gap:12px}
     .opt{border:1px solid var(--border);border-radius:14px;padding:14px;background:#0e1526;display:flex;align-items:center;gap:12px}
     .opt input{width:18px;height:18px;accent-color:var(--brand)}
-    .btn{appearance:none;border:1px solid var(--border);color:var(--text);background:linear-gradient(180deg,#1a2340,#15203b);
-      padding:12px 16px;border-radius:12px;cursor:pointer;font-weight:600;transition:opacity .2s ease}
+    .btn{
+      appearance:none;border:1px solid var(--border);color:var(--text);
+      background:linear-gradient(180deg,#1a2340,#15203b);
+      padding:12px 16px;border-radius:12px;cursor:pointer;font-weight:600;transition:opacity .2s ease
+    }
     .btn[disabled]{opacity:.6;cursor:not-allowed}
     .footer{padding:16px 22px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
     .hidden{display:none !important}
@@ -46,8 +60,7 @@
     .email-badge{margin-left:auto;background:#0e1526;border:1px solid var(--border);padding:6px 10px;border-radius:999px;font-size:12px}
     .signin-wrap{display:flex;align-items:center;gap:12px}
     .warning{background:rgba(255,255,255,.03);border:1px dashed var(--border);padding:10px 12px;border-radius:12px;margin-top:10px;font-size:13px;color:var(--muted)}
-    .debug{margin-top:16px;font-size:12px;color:#9aa3b2}
-    .debug pre{white-space:pre-wrap;word-break:break-word;background:#0e1526;border:1px solid var(--border);padding:10px;border-radius:10px}
+    .actions{display:flex;gap:10px;align-items:center;margin:10px 0 0}
   </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
@@ -94,7 +107,7 @@
       title: "Тест з продажів (10 питань)",
       durationMin: 20,
       webhookUrl: "https://script.google.com/macros/s/AKfycbz0ZKCEcUj6tMBIvp33L0QFlZMZ8u4R4floJi9FiIwGYOABVLt7zuf_hu50UMYAgcOJ/exec",
-      // Локальный ключ правильных ответов (0-базовые индексы) под текущие 10 вопросов:
+      // Ключ правильных ответов (0-базовые индексы) под текущие 10 вопросов:
       // [1:Fąfara, 2:Orlen+Lotos, 3:Nawrocki, 4:Tusk, 5:Narutowicz, 6:1999, 7:+15%, 8:Німеччина, 9:KNF, 10:Shell]
       answerKey: [0,1,1,0,0,1,1,0,0,1],
       questions: [
@@ -251,9 +264,6 @@
         q.items.forEach(txt=>{ const d=document.createElement('div'); d.className='draggable'; d.textContent=txt; list.appendChild(d); });
         options.appendChild(list); new Sortable(list,{animation:150});
       }
-      if(q.type==='match'){
-        // (в этом тесте нет match; заготовка оставлена)
-      }
 
       block.appendChild(options); stage.appendChild(block);
 
@@ -295,7 +305,7 @@
       bar.style.width = '100%';
       const payload = buildPayload();
 
-      // 1) Считаем локально (всегда покажем результат)
+      // 1) Локальный расчёт — всегда показываем результат
       const local = localCheck(payload);
 
       stage.innerHTML = `
@@ -305,15 +315,13 @@
           <div class="kpi"><b id="pct">${local.percent}%</b><div class="muted">Відсоток</div></div>
           <div class="kpi"><b>${timeTaken()}</b><div class="muted">Час</div></div>
         </div>
-        <div class="muted" id="sendStatus"><span class="status">Надсилання…</span></div>
+        <div class="actions">
+          <div class="muted" id="sendStatus"><span class="status">Надсилання…</span></div>
+          <button class="btn" id="retryBtn">Повторити відправку</button>
+        </div>
         <table class="table"><thead><tr><th>#</th><th>Питання</th><th>Статус</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
-        <div class="debug">
-          <button class="btn" id="retryBtn">Повторити відправку</button>
-          <span class="muted">Debug payload</span>
-          <pre id="dbg"></pre>
-        </div>
         <div class="warning">Тест заблоковано — перезапуск неможливий до завершення таймера.</div>`;
 
       const rows = document.getElementById('rows');
@@ -322,17 +330,16 @@
         tr.innerHTML=`<td>${i+1}</td><td>${b.id}</td><td>${b.ok?'<span class="pill ok">вірно</span>':'<span class="pill bad">помилка</span>'}</td>`;
         rows.appendChild(tr); 
       });
-      document.getElementById('dbg').textContent = JSON.stringify(payload, null, 2);
 
-      // 2) Пытаемся отправить на сервер (в фоне)
+      // 2) Отправляем на сервер (в фоне)
       const sendStatus = document.querySelector('#sendStatus .status');
       const trySend = async () => {
-        sendStatus.className = 'status'; sendStatus.textContent = 'Надсилання…';
+        sendStatus.className = 'status';
+        sendStatus.textContent = 'Надсилання…';
         try {
           const data = await sendToWebhook(payload);
           sendStatus.classList.add('ok');
           sendStatus.textContent = 'Надіслано організатору';
-          // Если сервер вернул свой подсчёт — обновим KPI (необязательно)
           if(typeof data?.total === 'number' && typeof data?.percent === 'number'){
             document.getElementById('score').textContent = `${data.total}/${QUIZ.questions.length}`;
             document.getElementById('pct').textContent = `${data.percent}%`;
@@ -343,11 +350,10 @@
         }
       };
       document.getElementById('retryBtn').onclick = trySend;
-      trySend(); // сразу пробуем
+      trySend();
     }
 
     async function sendToWebhook(payload){
-      // Таймаут на случай «висящих» запросов
       const controller = new AbortController();
       const t = setTimeout(()=>controller.abort(), 8000);
       const rsp = await fetch(QUIZ.webhookUrl, {
