@@ -7,25 +7,14 @@
   <style>
     :root { --bg:#0b0f19; --panel:#121829; --text:#e6e9f2; --muted:#9aa3b2; --brand:#6ea8fe; --brand-2:#22d3ee; --border:#1f2a44; }
     *{box-sizing:border-box}
-    body{
-      margin:0;
-      background:
+    body{margin:0;background:
         radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,.08), transparent),
         radial-gradient(1200px 600px at 90% 110%, rgba(110,168,254,.08), transparent),
         var(--bg);
-      color:var(--text);
-      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;
-      line-height:1.6
-    }
+      color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;line-height:1.6}
     .wrap{max-width:900px;margin:40px auto;padding:24px}
-    .card{
-      background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));
-      border:1px solid var(--border);
-      backdrop-filter:blur(8px);
-      border-radius:18px;
-      box-shadow:0 12px 40px rgba(0,0,0,.35);
-      overflow:hidden
-    }
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));border:1px solid var(--border);
+      backdrop-filter:blur(8px);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden}
     header{padding:22px 22px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
     h1{font-size:22px;margin:0;letter-spacing:.2px}
     .muted{color:var(--muted);font-size:14px}
@@ -37,11 +26,8 @@
     .options{display:grid;gap:12px}
     .opt{border:1px solid var(--border);border-radius:14px;padding:14px;background:#0e1526;display:flex;align-items:center;gap:12px}
     .opt input{width:18px;height:18px;accent-color:var(--brand)}
-    .btn{
-      appearance:none;border:1px solid var(--border);color:var(--text);
-      background:linear-gradient(180deg,#1a2340,#15203b);
-      padding:12px 16px;border-radius:12px;cursor:pointer;font-weight:600;transition:opacity .2s ease
-    }
+    .btn{appearance:none;border:1px solid var(--border);color:var(--text);background:linear-gradient(180deg,#1a2340,#15203b);
+      padding:12px 16px;border-radius:12px;cursor:pointer;font-weight:600;transition:opacity .2s ease}
     .btn[disabled]{opacity:.6;cursor:not-allowed}
     .footer{padding:16px 22px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
     .hidden{display:none !important}
@@ -63,6 +49,8 @@
     .row{display:grid;gap:10px;margin:12px 0}
     .fld{display:flex;gap:10px}
     .fld input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0e1526;color:#e6e9f2}
+    .debug{margin-top:16px;font-size:12px;color:#9aa3b2}
+    .debug pre{white-space:pre-wrap;word-break:break-word;background:#0e1526;border:1px solid var(--border);padding:10px;border-radius:10px}
   </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
@@ -104,75 +92,49 @@
   </div>
 
   <script>
+    // ====== НАСТРОЙКИ ТЕСТА ======
     const QUIZ = {
       title: "Тест з продажів (10 питань)",
       durationMin: 20,
       webhookUrl: "https://script.google.com/macros/s/AKfycbz0ZKCEcUj6tMBIvp33L0QFlZMZ8u4R4floJi9FiIwGYOABVLt7zuf_hu50UMYAgcOJ/exec",
+      // answerKey: заполни для локальной проверки, если нужно (0-базовые индексы).
+      // ПРИМЕР (раскомментируй и поставь свои значения): 
+      // answerKey: [0,1,3,0,0,1,2,2,1,1],
       questions: [
         { type:'single', text:'Хто є нинішнім генеральним директором Orlen?', options:[
-          'Ireneusz Fąfara',
-          'Daniel Obajtek',
-          'Piotr Kownacki',
-          'Zbigniew Jagoda'
+          'Ireneusz Fąfara','Daniel Obajtek','Piotr Kownacki','Zbigniew Jagoda'
         ]},
         { type:'single', text:'Що є найбільшим злиттям компанії Orlen в останні роки?', options:[
-          'Orlen та PKN',
-          'Orlen та Lotos',
-          'Orlen та Shell',
-          'Orlen та BP'
+          'Orlen та PKN','Orlen та Lotos','Orlen та Shell','Orlen та BP'
         ]},
         { type:'single', text:'Хто займає пост президента Польщі?', options:[
-          'Mateusz Morawiecki',
-          'Karol Nawrocki',
-          'Jarosław Kaczyński',
-          'Donald Tusk'
+          'Mateusz Morawiecki','Karol Nawrocki','Jarosław Kaczyński','Donald Tusk'
         ]},
         { type:'single', text:'Хто є нинішнім прем’єр-міністром Польщі?', options:[
-          'Donald Tusk',
-          'Mateusz Morawiecki',
-          'Jarosław Kaczyński',
-          'Karol Nawrocki'
+          'Donald Tusk','Mateusz Morawiecki','Jarosław Kaczyński','Karol Nawrocki'
         ]},
         { type:'single', text:'Хто був першим президентом Польщі?', options:[
-          'Gabriel Narutowicz',
-          'Andrzej Duda',
-          'Lech Wałęsa',
-          'Wojciech Jaruzelski'
+          'Gabriel Narutowicz','Andrzej Duda','Lech Wałęsa','Wojciech Jaruzelski'
         ]},
         { type:'single', text:'Коли була заснована компанія Orlen?', options:[
-          '1992 рік',
-          '1999 рік',
-          '2003 рік',
-          '2005 рік'
+          '1992 рік','1999 рік','2003 рік','2005 рік'
         ]},
         { type:'single', text:'Що сталося з акціями Orlen після злиття з Lotos у 2020 році?', options:[
-          'Акції впали на 5%',
-          'Акції піднялися на 15%',
-          'Акції не змінилися',
-          'Акції були виведені з ринку'
+          'Акції впали на 5%','Акції піднялися на 15%','Акції не змінилися','Акції були виведені з ринку'
         ]},
         { type:'single', text:'Яку посаду займає Mateusz Morawiecki у польському уряді?', options:[
-          'Міністр закордонних справ',
-          'Президент',
-          'Прем’єр-міністр',
-          'Міністр економіки'
+          'Міністр закордонних справ','Президент','Прем’єр-міністр','Міністр економіки'
         ]},
         { type:'single', text:'Який орган Польщі відповідає за нагляд за фінансовими ринками?', options:[
-          'Центральний банк Польщі',
-          'Національна комісія з цінних паперів',
-          'Міністерство фінансів',
-          'Національна інспекція праці'
+          'Центральний банк Польщі','Національна комісія з цінних паперів','Міністерство фінансів','Національна інспекція праці'
         ]},
         { type:'single', text:'Хто є основним конкурентом Orlen в Польщі в нафтовій сфері?', options:[
-          'Grupa Lotos',
-          'Shell',
-          'BP',
-          'Chevron'
+          'Grupa Lotos','Shell','BP','Chevron'
         ]}
       ]
     };
 
-    // -------- Глобал/DOM --------
+    // ====== Глобал/DOM ======
     const stage = document.getElementById('stage');
     const nextBtn = document.getElementById('nextBtn');
     const restartBtn = document.getElementById('restartBtn');
@@ -182,23 +144,16 @@
     const timerEl = document.getElementById('timer');
     const startBtn = document.getElementById('startBtn');
     const emailInput = document.getElementById('emailInput');
-
     const LS = { email:'quiz_user_email', end:'quiz_end_ts', idx:'quiz_idx', data:'quiz_answers', start:'quiz_start_ts' };
 
-    let order = [...Array(QUIZ.questions.length).keys()];
+    let order = [...Array(QUIZ.questions.length).keys()]; // порядок показа (сейчас — без перемешивания)
     let idx = 0;
-    let answers = [];
+    let answers = []; // [{ index:originalIndex, type, picked }]
 
-    // -------- Вхід --------
+    // ====== Вход ======
     window.handleCredentialResponse = function(res){
-      try {
-        const payload = parseJwt(res.credential);
-        const email = payload.email;
-        if(!email) throw new Error();
-        lockAndStart(email);
-      } catch(e){
-        alert('Помилка входу через Google. Можна вказати пошту вручну.');
-      }
+      try { const payload = parseJwt(res.credential); const email = payload.email; if(!email) throw new Error(); lockAndStart(email); }
+      catch(e){ alert('Помилка входу через Google. Можна вказати пошту вручну.'); }
     };
 
     function parseJwt (token) {
@@ -273,7 +228,9 @@
       stage.innerHTML = '';
       if(idx >= order.length){ return renderResult(); }
 
-      const q = QUIZ.questions[order[idx]];
+      const qOriginalIndex = order[idx];
+      const q = QUIZ.questions[qOriginalIndex];
+
       const block = document.createElement('div');
       const h = document.createElement('h2'); h.className='q-title'; h.textContent = q.text; block.appendChild(h);
       const note = document.createElement('div'); note.className='q-note muted';
@@ -321,44 +278,60 @@
         nextBtn.disabled = false; // order / match
       }
 
-      nextBtn.onclick = () => saveAndNext();
+      nextBtn.onclick = () => saveAndNext(qOriginalIndex, q);
       restartBtn.onclick = () => {};
+    }
 
-      function saveAndNext(){
-        let picked;
-        if(q.type==='single'){
-          const sel = options.querySelector('input:checked'); picked = sel ? [ +sel.value ] : [];
-        } else if(q.type==='multiple'){
-          picked = [...options.querySelectorAll('input:checked')].map(i=>+i.value);
-        } else if(q.type==='order'){
-          picked = Array.from(options.querySelectorAll('#orderList .draggable')).map(el=>el.textContent);
-        } else if(q.type==='match'){
-          picked = {}; options.querySelectorAll('.slot').forEach(slot=>{
-            const l=slot.getAttribute('data-left'); const it=slot.querySelector('.draggable');
-            picked[l] = it ? it.getAttribute('data-right') : '';
-          });
-        }
-        const record = { index: order[idx], type: q.type, picked };
-        answers[idx] = record;
-        localStorage.setItem(LS.data, JSON.stringify(answers));
-        idx++; localStorage.setItem(LS.idx, String(idx));
-        render();
+    function saveAndNext(originalIndex, q){
+      const isMulti = q.type==='multiple';
+      let picked;
+
+      if(q.type==='single'){
+        const sel = document.querySelector('.options input:checked');
+        picked = sel ? [ +sel.value ] : [];
+      } else if(q.type==='multiple'){
+        picked = [...document.querySelectorAll('.options input:checked')].map(i=>+i.value);
+      } else if(q.type==='order'){
+        picked = Array.from(document.querySelectorAll('#orderList .draggable')).map(el=>el.textContent);
+      } else if(q.type==='match'){
+        picked = {}; document.querySelectorAll('.slot').forEach(slot=>{
+          const l=slot.getAttribute('data-left'); const it=slot.querySelector('.draggable');
+          picked[l] = it ? it.getAttribute('data-right') : '';
+        });
       }
+
+      const record = { index: originalIndex, shownOrder: idx, type: q.type, picked };
+      answers[idx] = record;
+      localStorage.setItem(LS.data, JSON.stringify(answers));
+      idx++; localStorage.setItem(LS.idx, String(idx));
+      render();
     }
 
     async function renderResult(){
       bar.style.width = '100%';
       const payload = buildPayload();
       stage.innerHTML = `<h2>Надсилання результату…</h2><div class="muted">Будь ласка, не закривайте сторінку.</div>`;
+
+      // ==== ЛОКАЛЬНАЯ ПРОВЕРКА (если задан QUIZ.answerKey) ====
+      let localTotal = null, localPercent = null, localBreakdown = null;
+      if(Array.isArray(QUIZ.answerKey) && QUIZ.answerKey.length === QUIZ.questions.length){
+        const res = localCheck(payload);
+        localTotal = res.total; localPercent = res.percent; localBreakdown = res.breakdown;
+      }
+
       try {
         const rsp = await fetch(QUIZ.webhookUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          headers: { 'Content-Type': 'application/json;charset=utf-8' }, // JSON, не text/plain
           body: JSON.stringify(payload)
         });
         const data = await rsp.json();
-        if(!data.ok) throw new Error(data.error||'Помилка сервера');
-        const { total, percent, breakdown } = data;
+
+        // Подстраховка: если сервер вернул странный формат — используем локальный (если есть)
+        const total = (data && typeof data.total==='number') ? data.total : (localTotal ?? 0);
+        const percent = (data && typeof data.percent==='number') ? data.percent : (localPercent ?? 0);
+        const breakdown = (data && Array.isArray(data.breakdown)) ? data.breakdown : (localBreakdown ?? payload.answers.map(a=>({id:a.idByOriginal,ok:true})));
+
         stage.innerHTML = `
           <h2>Результат надіслано</h2>
           <div class="muted">Дякуємо! Підсумки збережено. Ми відправили ваші відповіді організатору на email.</div>
@@ -367,16 +340,28 @@
             <div class="kpi"><b>${percent}%</b><div class="muted">Відсоток</div></div>
             <div class="kpi"><b>${timeTaken()}</b><div class="muted">Час</div></div>
           </div>
-          <table class="table"><thead><tr><th>#</th><th>Питання</th><th>Статус</th></tr></thead><tbody id="rows"></tbody></table>
+          <table class="table"><thead><tr><th>#</th><th>Питання</th><th>Статус</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="debug">
+            <div class="muted">Debug: що відправили на сервер</div>
+            <pre id="dbg"></pre>
+          </div>
           <div class="warning">Тест заблоковано — перезапуск неможливий до завершення таймера.</div>`;
+
         const rows = document.getElementById('rows');
-        breakdown.forEach((b,i)=>{ 
+        (breakdown||[]).forEach((b,i)=>{ 
           const tr=document.createElement('tr'); 
-          tr.innerHTML=`<td>${i+1}</td><td>${b.id}</td><td>${b.ok?'<span class="pill ok">вірно</span>':'<span class="pill bad">помилка</span>'}</td>`;
+          tr.innerHTML=`<td>${i+1}</td><td>${b.id || payload.answers[i]?.idByOriginal || '-'}</td><td>${b.ok?'<span class="pill ok">вірно</span>':'<span class="pill bad">помилка</span>'}</td>`;
           rows.appendChild(tr); 
         });
+
+        // Показать payload для отладки (можно скрыть)
+        document.getElementById('dbg').textContent = JSON.stringify(payload, null, 2);
+
       } catch(err){
-        stage.innerHTML = `<h2>Не вдалося надіслати</h2><div class="muted">${err.message}</div><div class="warning">Зв’яжіться з керівником і повідомте про проблему.</div>`;
+        stage.innerHTML = `<h2>Не вдалося надіслати</h2><div class="muted">${err.message}</div><div class="warning">Зв’яжіться з керівником і повідомте про проблему.</div>
+        <div class="debug"><div class="muted">Debug payload</div><pre>${JSON.stringify(payload,null,2)}</pre></div>`;
       }
     }
 
@@ -386,34 +371,84 @@
       const finishedAt = Date.now();
       const alpha = ['a','b','c','d','e','f'];
 
-      const normalized = answers.map(rec=>{
-        const q = QUIZ.questions[rec.index];
-        if(rec.type==='single'){
-          const letter = rec.picked && rec.picked.length ? alpha[rec.picked[0]] : '';
-          return { id:`q${rec.index+1}`, type:'single', value:letter };
-        }
-        if(rec.type==='multiple'){
-          const letters = (rec.picked||[]).map(i=>alpha[i]);
-          return { id:`q${rec.index+1}`, type:'multiple', value:letters };
-        }
-        if(rec.type==='order'){
-          return { id:`q${rec.index+1}`, type:'order', value:rec.picked };
-        }
-        if(rec.type==='match'){
-          return { id:`q${rec.index+1}`, type:'match', value:rec.picked };
-        }
-        return { id:`q${rec.index+1}`, type:rec.type, value:rec.picked };
+      // Мапы соответствий
+      const orderMap = {}; // shownOrder -> originalIndex
+      const reverseOrderMap = {}; // originalIndex -> shownOrder
+
+      answers.forEach(rec => {
+        orderMap[rec.shownOrder] = rec.index;
+        reverseOrderMap[rec.index] = rec.shownOrder;
       });
 
-      return { 
-        title:QUIZ.title, 
-        email, 
-        startedAt, 
-        finishedAt, 
-        durationMin:QUIZ.durationMin, 
-        answers:normalized, 
-        ua:navigator.userAgent 
+      const normalized = answers.map((rec,shownOrder)=>{
+        const q = QUIZ.questions[rec.index];
+
+        // Базовые ID (оба варианта)
+        const idByOriginal = `q${rec.index+1}`;      // как раньше (по исходному индексу)
+        const idByOrder = `q${shownOrder+1}`;        // последовательный (по порядку показа)
+
+        if(rec.type==='single'){
+          const pickedIndex = rec.picked && rec.picked.length ? rec.picked[0] : null;
+          const letter = (pickedIndex==null) ? '' : alpha[pickedIndex] ?? '';
+          const text = (pickedIndex==null) ? '' : (q.options[pickedIndex] ?? '');
+          return {
+            idByOriginal, idByOrder, type:'single',
+            valueIndex: pickedIndex,            // 0-базовый индекс
+            valueNumber1: pickedIndex==null?null:(pickedIndex+1), // 1-базовая нумерация
+            valueLetter: letter,                // 'a'|'b'|'c'|'d'
+            valueText: text
+          };
+        }
+        if(rec.type==='multiple'){
+          const arr = rec.picked||[];
+          return {
+            idByOriginal, idByOrder, type:'multiple',
+            valueIndexes: arr,                         // массив индексов (0-баз)
+            valueNumbers1: arr.map(i=>i+1),           // 1-баз
+            valueLetters: arr.map(i=>alpha[i]),       // буквы
+            valueTexts: arr.map(i=>q.options[i]||'')  // тексты
+          };
+        }
+        if(rec.type==='order'){
+          return { idByOriginal, idByOrder, type:'order', value:rec.picked };
+        }
+        if(rec.type==='match'){
+          return { idByOriginal, idByOrder, type:'match', value:rec.picked };
+        }
+        return { idByOriginal, idByOrder, type:rec.type, value:rec.picked };
+      });
+
+      return {
+        title: QUIZ.title,
+        email,
+        startedAt,
+        finishedAt,
+        durationMin: QUIZ.durationMin,
+        totalQuestions: QUIZ.questions.length,
+        questionIdsOriginal: QUIZ.questions.map((_,i)=>`q${i+1}`),
+        questionIdsOrder: answers.map((_,i)=>`q${i+1}`),
+        orderMap,           // shownOrder -> originalIndex
+        reverseOrderMap,    // originalIndex -> shownOrder
+        answers: normalized,
+        ua: navigator.userAgent
       };
+    }
+
+    // Локальная проверка (только если заполнен QUIZ.answerKey)
+    function localCheck(payload){
+      const key = QUIZ.answerKey;
+      let ok = 0;
+      const breakdown = payload.answers.map(a=>{
+        if(a.type!=='single'){ return { id: a.idByOriginal, ok:true }; }
+        const original = parseInt(a.idByOriginal.slice(1),10)-1; // вернуть 0-базовый индекс вопроса
+        const correctIndex = key[original];
+        const isOk = (a.valueIndex === correctIndex);
+        if(isOk) ok++;
+        return { id: a.idByOriginal, ok: isOk };
+      });
+      const total = ok;
+      const percent = Math.round((ok / QUIZ.questions.length) * 100);
+      return { total, percent, breakdown };
     }
 
     function tickTimer(){
